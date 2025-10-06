@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Ihr generierter Blog Post</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3b82f6; /* Blue */
+            --primary-hover: #2563eb;
+            --background-gradient: linear-gradient(135deg, #f5f7fa 0%, #e0e7ff 100%);
+            --text-color: #374151; /* Softer black */
+            --heading-color: #111827;
+            --subtle-text-color: #6b7280;
+            --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            --border-radius: 16px;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background-gradient); color: var(--text-color); margin: 0; padding: 2rem;
+            display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; box-sizing: border-box;
+        }
+        .container { width: 100%; max-width: 800px; }
+        .chat-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .message { 
+            margin-bottom: 20px; padding: 1.5rem; border-radius: 12px; 
+            line-height: 1.7; word-wrap: break-word; position: relative;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .message strong { 
+            display: block; margin-bottom: 8px; font-size: 0.9rem; 
+            text-transform: uppercase; letter-spacing: 0.5px; color: var(--subtle-text-color);
+            font-weight: 600;
+        }
+        .message.user { background-color: #eef2ff; }
+        .message.model { background-color: #ffffff; }
+        
+        .ai-content h2 {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--heading-color);
+            margin-top: 1.75em;
+            margin-bottom: 0.75em;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        
+        .copy-btn {
+            position: absolute; top: 1rem; right: 1rem;
+            background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer;
+            padding: 8px; opacity: 0; transition: all 0.3s;
+        }
+        .message.model:hover .copy-btn { opacity: 1; }
+        .copy-btn:hover { background-color: #e5e7eb; transform: scale(1.05); }
+        .copy-btn-icon { width: 16px; height: 16px; color: var(--subtle-text-color); display: block; }
+        
+        .divider { text-align: center; margin: 3rem 0; border-top: 1px solid #e5e7eb; position: relative; }
+        .divider span {
+            position: relative; top: -14px; background-color: rgba(255, 255, 255, 0.9);
+            padding: 0 1rem; color: var(--subtle-text-color); font-size: 0.9rem; font-weight: 500;
+        }
+
+        .follow-up-form { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e5e7eb; }
+        textarea {
+            width: 100%; box-sizing: border-box; padding: 14px; margin-top: 8px; margin-bottom: 20px;
+            border-radius: 10px; border: 1px solid #d1d5db; font-size: 16px; resize: vertical; background-color: #f9fafb;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25); }
+        .submit-btn {
+             color: white; padding: 14px 24px; border: none; border-radius: 10px; cursor: pointer;
+             font-size: 18px; font-weight: bold; transition: all 0.3s; background-color: var(--primary-color);
+             width: 100%; display: flex; align-items: center; justify-content: center;
+        }
+        .submit-btn:hover { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2); }
+        .submit-btn:disabled { background-color: #9ca3af; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .loader {
+            width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite;
+            display: none; margin-left: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .page-header { margin-bottom: 1.5rem; padding: 0 1rem; animation: fadeIn 0.5s ease-out forwards; }
+        .page-header h1 { margin: 0; font-size: 2rem; color: var(--heading-color); }
+        .page-header a { color: var(--primary-color); text-decoration: none; font-weight: 500; }
+        .page-header a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>Konversation mit der KI</h1>
+            <a href="/">&larr; komplett neuen Artikel erstellen</a>
+        </div>
+        <div class="chat-container">
+            {% for message in conversation_history %}
+                {% if message.role == 'user' %}
+                    {% if loop.index > 1 %}
+                    <div class="divider"><span>Ihre Anweisung zur Anpassung</span></div>
+                    <div class="message user"><strong>Ihre Anweisung:</strong>{{ message.parts[0].text }}</div>
+                    {% endif %}
+                {% elif message.role == 'model' %}
+                    <div class="message model">
+                        <button class="copy-btn" title="In die Zwischenablage kopieren">
+                            <svg class="copy-btn-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
+                        </button>
+                        <strong>KI-Antwort:</strong>
+                        <div class="ai-content">
+                            {{ message.parts[0].text.replace('[H]', '<h2>').replace('[/H]', '</h2>') | safe }}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <form action="/chat" method="post" class="follow-up-form">
+                <input type="hidden" name="history_json" value="{{ history_json }}">
+                <label for="new_message"><strong>Ihre Anweisung zur Anpassung:</strong></label><br>
+                <textarea id="new_message" name="new_message" placeholder="z.B. 'Fasse den zweiten Absatz kürzer'..." required></textarea><br>
+                <button type="submit" class="submit-btn">
+                    <span class="btn-text">Antwort anpassen</span>
+                    <span class="loader"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Auto-Scrolling zum neuesten Element
+            const messages = document.querySelectorAll('.message, .divider');
+            if (messages.length > 0) {
+                messages[messages.length - 1].scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }
+        });
+
+        // Lade-Anzeige beim Abschicken
+        const form = document.querySelector('.follow-up-form');
+        if (form) {
+            form.addEventListener('submit', () => {
+                const submitBtn = form.querySelector('.submit-btn');
+                const btnText = submitBtn.querySelector('.btn-text');
+                const loader = submitBtn.querySelector('.loader');
+                
+                submitBtn.disabled = true;
+                btnText.textContent = 'Wird bearbeitet...';
+                loader.style.display = 'inline-block';
+            });
+        }
+        
+        // "In die Zwischenablage kopieren"-Logik
+        const chatContainer = document.querySelector('.chat-container');
+        if (chatContainer) {
+            chatContainer.addEventListener('click', (e) => {
+                const copyButton = e.target.closest('.copy-btn');
+                if (copyButton) {
+                    const messageModel = copyButton.closest('.message.model');
+                    const contentToCopy = messageModel.querySelector('.ai-content').innerText;
+                    
+                    navigator.clipboard.writeText(contentToCopy).then(() => {
+                        copyButton.innerHTML = `
+                            <svg class="copy-btn-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                        `;
+                        setTimeout(() => {
+                            copyButton.innerHTML = `
+                                <svg class="copy-btn-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
+                            `;
+                        }, 2000);
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

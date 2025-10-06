@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Arteus Energy Blog Post Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3b82f6; /* Blue */
+            --primary-hover: #2563eb;
+            --secondary-color: #8b5cf6; /* Purple */
+            --secondary-hover: #7c3aed;
+            --background-gradient: linear-gradient(135deg, #f5f7fa 0%, #e0e7ff 100%);
+            --text-color: #1f2937;
+            --subtle-text-color: #6b7280;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            --border-radius: 16px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background-gradient);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        h1 {
+            text-align: center;
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        p.subtitle {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: var(--subtle-text-color);
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        textarea, input[type="text"], select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            margin-bottom: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.7rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+        textarea {
+            height: 200px;
+            resize: vertical;
+        }
+        textarea:focus, input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+        }
+        .submit-btn {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+        .submit-btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            display: none;
+            margin-left: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .options-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .options-group {
+            flex: 1; 
+        }
+        .options-group select {
+            margin-bottom: 0;
+        }
+        .separator {
+            border: none;
+            height: 1px;
+            background-color: #e5e7eb;
+            margin: 2rem 0;
+        }
+
+        .idea-generator {
+            margin-bottom: 2rem;
+        }
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .input-group input {
+            flex-grow: 1;
+            margin-bottom: 0;
+        }
+        .input-group button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .input-group button:hover {
+            background-color: var(--secondary-hover);
+            transform: translateY(-2px);
+        }
+        .input-group button:disabled {
+            background-color: #c4b5fd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .status-message {
+            font-size: 0.9rem;
+            color: var(--subtle-text-color);
+            margin-top: 0.75rem;
+            height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Arteus Energy Blog Post Generator</h1>
+            <p class="subtitle">Erstellen Sie zielgerichtete Artikel durch die Auswahl von Tonalität und Zielgruppe.</p>
+            
+            <div class="idea-generator">
+                <label for="topic-input">Keine Stichpunkte? Generieren Sie welche aus einem Thema:</label>
+                <div class="input-group">
+                    <input type="text" id="topic-input" placeholder="z.B. Vorteile von Agri-PV">
+                    <button type="button" id="generate-ideas-btn">✨ Stichpunkte & Keyword generieren</button>
+                </div>
+                <div id="ideas-status" class="status-message"></div>
+            </div>
+
+            <hr class="separator">
+
+            <form action="/generate" method="post">
+                <div class="options-row">
+                    <div class="options-group">
+                        <label for="tonality">Tonalität</label>
+                        <select id="tonality" name="tonality">
+                            <option value="">Keine Angabe</option>
+                            <option value="Professionell & Sachlich">Professionell & Sachlich</option>
+                            <option value="Inspirierend & Visionär">Inspirierend & Visionär</option>
+                            <option value="Technisch & Detailliert">Technisch & Detailliert</option>
+                        </select>
+                    </div>
+                    <div class="options-group">
+                        <label for="target_audience">Zielgruppe</label>
+                        <select id="target_audience" name="target_audience">
+                            <option value="">Keine Angabe</option>
+                            <option value="Landwirte">Landwirte</option>
+                            <option value="Kommunalpolitiker">Kommunalpolitiker</option>
+                            <option value="Investoren">Investoren</option>
+                        </select>
+                    </div>
+                    <div class="options-group">
+                        <label for="word_count">Wortanzahl</label>
+                        <select id="word_count" name="word_count">
+                            <option value="">Keine Angabe</option>
+                            <option value="ca. 300 Wörtern">ca. 300</option>
+                            <option value="ca. 500 Wörtern">ca. 500</option>
+                            <option value="ca. 800 Wörtern">ca. 800</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="separator">
+                
+                <label for="keyword">Haupt-Keyword:</label>
+                <input type="text" id="keyword" name="keyword" required>
+
+                <label for="bullet_points">Stichpunkte:</label>
+                <textarea id="bullet_points" name="bullet_points" required></textarea>
+
+                <button type="submit" class="submit-btn">
+                    <span class="btn-text">Blog Post generieren</span>
+                    <span class="loader"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Lade-Anzeige für Hauptformular
+        const mainForm = document.querySelector('form');
+        if (mainForm) {
+            mainForm.addEventListener('submit', () => {
+                const submitBtn = mainForm.querySelector('.submit-btn');
+                const btnText = submitBtn.querySelector('.btn-text');
+                const loader = submitBtn.querySelector('.loader');
+                submitBtn.disabled = true;
+                btnText.textContent = 'Wird generiert...';
+                loader.style.display = 'inline-block';
+            });
+        }
+
+        // GEÄNDERT: Logik für Stichpunkt- & Keyword-Generator
+        const generateIdeasBtn = document.getElementById('generate-ideas-btn');
+        const topicInput = document.getElementById('topic-input');
+        const bulletPointsTextarea = document.getElementById('bullet_points');
+        const keywordInput = document.getElementById('keyword'); // NEU
+        const ideasStatus = document.getElementById('ideas-status');
+
+        generateIdeasBtn.addEventListener('click', async () => {
+            const topic = topicInput.value.trim();
+            if (!topic) {
+                ideasStatus.textContent = 'Bitte geben Sie ein Thema ein.';
+                return;
+            }
+            generateIdeasBtn.disabled = true;
+            generateIdeasBtn.textContent = 'Generiere...';
+            ideasStatus.textContent = '';
+            try {
+                const response = await fetch('/generate-bullet-points', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: topic }),
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    bulletPointsTextarea.value = data.ideas;
+                    keywordInput.value = data.keyword; // NEU
+                    ideasStatus.textContent = 'Stichpunkte & Keyword erfolgreich eingefügt!';
+                } else {
+                    ideasStatus.textContent = data.error || 'Konnte keine Inhalte generieren.';
+                }
+            } catch (error) {
+                ideasStatus.textContent = 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+            } finally {
+                generateIdeasBtn.disabled = false;
+                generateIdeasBtn.innerHTML = '✨ Stichpunkte & Keyword generieren';
+            }
+        });
+    </script>
+</body>
+</html>

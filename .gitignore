@@ -1,0 +1,8 @@
+# Virtuelle Umgebung ignorieren
+venv/
+
+# Geheime API-Schlüssel nicht hochladen
+.env
+
+# macOS Systemdateien ignorieren
+.DS_Store
